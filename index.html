@@ -1,0 +1,1453 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Tecnico: Simbologia delle Planimetrie Architettoniche</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter e JetBrains Mono per un look tecnico/CAD -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            /* Sfondo a griglia millimetrata stile carta da lucido / tavolo da disegno */
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.15) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.15) 1px, transparent 1px),
+                linear-gradient(to right, rgba(148, 163, 184, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.08) 1px, transparent 1px);
+            background-size: 100px 100px, 100px 100px, 20px 20px, 20px 20px;
+            background-position: -1px -1px;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Stile del riquadro disegno CAD */
+        .cad-viewport {
+            background-color: #ffffff;
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 16px 16px;
+            box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.04);
+        }
+
+        /* Animazioni fluide */
+        .fade-in {
+            animation: fadeIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .option-btn {
+            transition: all 0.2s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateX(4px);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-slate-800 flex flex-col justify-between selection:bg-blue-600 selection:text-white">
+
+    <!-- Header Tecnico -->
+    <header class="bg-slate-900 text-white border-b-4 border-blue-600 shadow-md">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <!-- Icona Squadra e Compasso stilizzata -->
+                <div class="w-10 h-10 rounded-lg bg-blue-600 flex items-center justify-center shrink-0 shadow-inner">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M3 7v14M21 7v14M6 21V11m12 10V11M9 7l3-4 3 4M4 7h16"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono-tech uppercase tracking-wider bg-blue-950 text-blue-300 px-2 py-0.5 rounded border border-blue-800">TAV. 01 // UNI 7310</span>
+                        <span class="text-xs font-mono-tech text-slate-400 hidden sm:inline">SCALA 1:100</span>
+                    </div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight">Simbologia Grafica delle Planimetrie</h1>
+                </div>
+            </div>
+
+            <!-- Contatore Punteggio in tempo reale -->
+            <div id="score-badge" class="hidden flex items-center gap-4 bg-slate-800/90 px-4 py-2 rounded-lg border border-slate-700">
+                <div class="text-right">
+                    <div class="text-[10px] font-mono-tech uppercase text-slate-400">Domanda</div>
+                    <div class="text-sm font-bold font-mono-tech text-white"><span id="current-q-num">1</span> / <span id="total-q-num">18</span></div>
+                </div>
+                <div class="h-6 w-px bg-slate-700"></div>
+                <div class="text-right">
+                    <div class="text-[10px] font-mono-tech uppercase text-slate-400">Punteggio</div>
+                    <div class="text-sm font-bold font-mono-tech text-emerald-400"><span id="score-val">0</span> pt</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Contenitore Principale -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-4xl">
+
+            <!-- SCHERMATA INIZIALE -->
+            <section id="start-screen" class="bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in">
+                <div class="p-6 sm:p-10">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-4 border border-blue-200">
+                        <span class="w-2 h-2 rounded-full bg-blue-600 animate-pulse"></span>
+                        Disegno Tecnico &amp; Architettonico
+                    </div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-3">
+                        Sai leggere correttamente la pianta di un appartamento?
+                    </h2>
+                    <p class="text-slate-600 text-base sm:text-lg leading-relaxed mb-6">
+                        Metti alla prova la tua conoscenza delle convenzioni grafiche utilizzate in architettura e geometria per rappresentare murature, serramenti, elementi strutturali e collegamenti verticali.
+                    </p>
+
+                    <!-- Anteprima rapida simboli -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-8">
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col items-center text-center">
+                            <svg class="w-12 h-12 mb-2 text-slate-700" viewBox="0 0 60 60">
+                                <rect x="5" y="42" width="12" height="8" fill="#334155"/>
+                                <rect x="43" y="42" width="12" height="8" fill="#334155"/>
+                                <line x1="17" y1="46" x2="17" y2="20" stroke="#0f172a" stroke-width="2.5"/>
+                                <path d="M 17 20 A 26 26 0 0 1 43 46" fill="none" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="3,2"/>
+                            </svg>
+                            <span class="text-xs font-semibold text-slate-700">Serramenti</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col items-center text-center">
+                            <svg class="w-12 h-12 mb-2 text-slate-700" viewBox="0 0 60 60">
+                                <rect x="8" y="22" width="44" height="16" fill="#cbd5e1" stroke="#0f172a" stroke-width="2"/>
+                                <line x1="8" y1="30" x2="52" y2="30" stroke="#475569" stroke-width="1" stroke-dasharray="4,2"/>
+                            </svg>
+                            <span class="text-xs font-semibold text-slate-700">Murature</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col items-center text-center">
+                            <svg class="w-12 h-12 mb-2 text-slate-700" viewBox="0 0 60 60">
+                                <rect x="18" y="18" width="24" height="24" fill="#1e293b"/>
+                                <line x1="18" y1="18" x2="42" y2="42" stroke="#ffffff" stroke-width="1"/>
+                                <line x1="42" y1="18" x2="18" y2="42" stroke="#ffffff" stroke-width="1"/>
+                            </svg>
+                            <span class="text-xs font-semibold text-slate-700">Strutture</span>
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col items-center text-center">
+                            <svg class="w-12 h-12 mb-2 text-slate-700" viewBox="0 0 60 60">
+                                <rect x="14" y="12" width="32" height="36" fill="none" stroke="#0f172a" stroke-width="1.5"/>
+                                <line x1="14" y1="21" x2="46" y2="21" stroke="#0f172a" stroke-width="1.2"/>
+                                <line x1="14" y1="30" x2="46" y2="30" stroke="#0f172a" stroke-width="1.2"/>
+                                <line x1="14" y1="39" x2="46" y2="39" stroke="#0f172a" stroke-width="1.2"/>
+                                <line x1="30" y1="43" x2="30" y2="16" stroke="#2563eb" stroke-width="1.8"/>
+                                <circle cx="30" cy="43" r="2.2" fill="#2563eb"/>
+                                <polyline points="26,20 30,15 34,20" fill="none" stroke="#2563eb" stroke-width="1.8"/>
+                            </svg>
+                            <span class="text-xs font-semibold text-slate-700">Scale</span>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-100">
+                        <div class="text-sm text-slate-500 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>18 tavole tecniche con spiegazione dettagliata</span>
+                        </div>
+                        <button onclick="startQuiz()" class="w-full sm:w-auto px-8 py-3.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-semibold rounded-xl shadow-lg shadow-blue-600/25 transition-all cursor-pointer flex items-center justify-center gap-2">
+                            <span>Inizia il Quiz</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCHERMATA QUIZ -->
+            <section id="quiz-screen" class="hidden bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+                <!-- Barra di avanzamento -->
+                <div class="w-full bg-slate-100 h-2">
+                    <div id="progress-bar" class="bg-blue-600 h-2 transition-all duration-300" style="width: 8.33%"></div>
+                </div>
+
+                <div class="p-5 sm:p-8">
+                    <!-- Intestazione Domanda -->
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <span id="question-category" class="text-xs font-mono-tech font-semibold uppercase tracking-wider px-2.5 py-1 rounded bg-slate-100 text-slate-700 border border-slate-200">
+                            CATEGORIA
+                        </span>
+                        <span class="text-xs font-mono-tech text-slate-400">SEZIONE ORIZZONTALE H = 1,20 m</span>
+                    </div>
+
+                    <h2 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 mb-5">
+                        Quale elemento architettonico è rappresentato evidenziato in blu nella planimetria?
+                    </h2>
+
+                    <!-- Layout a 2 colonne su desktop: Disegno SVG a sinistra, Risposte a destra -->
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                        
+                        <!-- Box Illustrazione Vettoriale CAD -->
+                        <div class="lg:col-span-6 flex flex-col">
+                            <div class="cad-viewport rounded-xl border-2 border-slate-300 p-3 relative flex items-center justify-center overflow-hidden">
+                                <!-- Angoli tecnici decorativi -->
+                                <div class="absolute top-2 left-2 text-[10px] font-mono-tech text-slate-400 select-none">FIG. <span id="fig-num">01</span></div>
+                                <div class="absolute top-2 right-2 text-[10px] font-mono-tech text-blue-600 font-semibold select-none">CAD // 2D</div>
+                                
+                                <!-- Contenitore SVG dinamico -->
+                                <div id="svg-container" class="w-full max-w-[320px] aspect-[4/3] flex items-center justify-center">
+                                    <!-- SVG iniettato via JS -->
+                                </div>
+                            </div>
+                            <!-- Legenda visiva contesto -->
+                            <div id="svg-legend" class="mt-2.5 px-3 py-2 bg-slate-50 rounded-lg border border-slate-200/80 text-xs text-slate-600 flex items-center gap-2">
+                                <span class="w-3 h-3 rounded-sm bg-blue-600/20 border border-blue-600 shrink-0"></span>
+                                <span id="legend-text">Contesto murario rappresentato in grigio/nero; elemento oggetto della domanda evidenziato.</span>
+                            </div>
+                        </div>
+
+                        <!-- Box Opzioni di Risposta -->
+                        <div class="lg:col-span-6 flex flex-col justify-between h-full">
+                            <div id="options-container" class="space-y-2.5">
+                                <!-- Bottoni opzioni iniettati via JS -->
+                            </div>
+
+                            <!-- Box Feedback Immediato -->
+                            <div id="feedback-box" class="hidden mt-5 p-4 rounded-xl border fade-in">
+                                <div class="flex items-start gap-3">
+                                    <div id="feedback-icon" class="w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 font-bold text-sm"></div>
+                                    <div>
+                                        <h4 id="feedback-title" class="font-bold text-sm mb-1"></h4>
+                                        <p id="feedback-explanation" class="text-xs sm:text-sm leading-relaxed"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bottone Prossima Domanda -->
+                            <div id="next-btn-container" class="hidden mt-5 flex justify-end">
+                                <button onclick="nextQuestion()" class="w-full sm:w-auto px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl shadow transition-all cursor-pointer flex items-center justify-center gap-2">
+                                    <span id="next-btn-text">Prossima Tavola</span>
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- SCHERMATA FINALE -->
+            <section id="result-screen" class="hidden bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden fade-in">
+                <div class="p-6 sm:p-10 text-center">
+                    <div id="result-badge" class="inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-blue-50 text-blue-600 border-2 border-blue-200 mb-5 shadow-inner">
+                        <!-- Icona trofeo/esito -->
+                    </div>
+
+                    <div class="text-xs font-mono-tech uppercase tracking-widest text-slate-400 mb-1">ESITO VERIFICA TECNICA</div>
+                    <h2 id="result-title" class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Ottimo lavoro!</h2>
+                    <p id="result-subtitle" class="text-slate-600 max-w-lg mx-auto mb-6">
+                        Hai dimostrato una solida padronanza della simbologia architettonica.
+                    </p>
+
+                    <!-- Riepilogo Punteggio -->
+                    <div class="max-w-md mx-auto bg-slate-50 rounded-2xl border border-slate-200 p-5 mb-8 grid grid-cols-3 gap-4">
+                        <div>
+                            <div class="text-xs font-mono-tech text-slate-500 uppercase">Punteggio</div>
+                            <div class="text-2xl font-bold text-blue-600 font-mono-tech"><span id="final-score">0</span>/<span id="final-total">18</span></div>
+                        </div>
+                        <div class="border-x border-slate-200">
+                            <div class="text-xs font-mono-tech text-slate-500 uppercase">Precisione</div>
+                            <div class="text-2xl font-bold text-slate-800 font-mono-tech"><span id="final-percent">0</span>%</div>
+                        </div>
+                        <div>
+                            <div class="text-xs font-mono-tech text-slate-500 uppercase">Voto</div>
+                            <div id="final-grade" class="text-2xl font-bold text-emerald-600 font-mono-tech">10/10</div>
+                        </div>
+                    </div>
+
+                    <!-- Riepilogo Dettagliato Domande -->
+                    <div class="text-left max-w-2xl mx-auto mb-8">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+                            <span>Distinta Riepilogativa Risposte</span>
+                            <span class="h-px bg-slate-200 flex-grow"></span>
+                        </h3>
+                        <div id="summary-list" class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                            <!-- Riepilogo iniettato via JS -->
+                        </div>
+                    </div>
+
+                    <button onclick="startQuiz()" class="px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl shadow-lg shadow-blue-600/25 transition-all cursor-pointer inline-flex items-center gap-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                        </svg>
+                        <span>Ripeti il Quiz (Ordine Casuale)</span>
+                    </button>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-xs text-slate-500 font-mono-tech">
+        Convenzioni grafiche secondo norme UNI per il disegno edile e architettonico
+    </footer>
+
+    <script>
+        // Database completo delle domande con disegni vettoriali SVG tecnicamente accurati
+        const quizDatabase = [
+            {
+                id: "porta-battente",
+                category: "Serramenti Interni",
+                question: "Quale tipologia di serramento è rappresentata da questo simbolo planimetrico?",
+                legend: "Muratura interna interrotta da mazzette; elemento mobile evidenziato in blu.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-wall-1" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="6" stroke="#64748b" stroke-width="1.2" />
+                        </pattern>
+                    </defs>
+                    <!-- Muro sinistro -->
+                    <rect x="20" y="115" width="65" height="16" fill="url(#hatch-wall-1)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Muro destro -->
+                    <rect x="155" y="115" width="65" height="16" fill="url(#hatch-wall-1)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Stipiti / Telaio -->
+                    <rect x="85" y="114" width="4" height="18" fill="#0f172a"/>
+                    <rect x="151" y="114" width="4" height="18" fill="#0f172a"/>
+                    <!-- Anta aperta a 90 gradi -->
+                    <rect x="89" y="52" width="5" height="62" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.2"/>
+                    <!-- Arco di apertura a 90 gradi -->
+                    <path d="M 89 52 A 62 62 0 0 1 151 114" fill="rgba(37, 99, 235, 0.08)" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4,3"/>
+                    <!-- Quote indicative -->
+                    <text x="120" y="150" font-family="JetBrains Mono" font-size="10" fill="#64748b" text-anchor="middle">L = 80 cm</text>
+                </svg>`,
+                options: [
+                    "Porta a battente (anta singola)",
+                    "Porta scorrevole a scomparsa (scrigno)",
+                    "Finestra a vasistas",
+                    "Porta a libro (pieghevole)"
+                ],
+                correctIndex: 0,
+                explanation: "La porta a battente è rappresentata con l'anta disegnata aperta (solitamente a 90°) e un quarto di circonferenza tratteggiato o sottile che indica l'ingombro di rotazione e il verso di apertura."
+            },
+            {
+                id: "porta-scrigno",
+                category: "Serramenti Interni",
+                question: "Che tipo di apertura indica questo specifico dettaglio nella tramezza?",
+                legend: "La linea tratteggiata all'interno dello spessore murario indica il controtelaio metallico.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-wall-2" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="6" stroke="#64748b" stroke-width="1.2" />
+                        </pattern>
+                    </defs>
+                    <!-- Muro sinistro con tasca interna (controtelaio) -->
+                    <rect x="15" y="80" width="85" height="18" fill="url(#hatch-wall-2)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Vano controtelaio interno -->
+                    <rect x="32" y="85" width="68" height="8" fill="#ffffff" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="3,2"/>
+                    <!-- Pannello porta semi-estratto -->
+                    <rect x="65" y="86.5" width="68" height="5" fill="#2563eb" stroke="#1e3a8a" stroke-width="1"/>
+                    <!-- Muro destro -->
+                    <rect x="165" y="80" width="60" height="18" fill="url(#hatch-wall-2)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Stipite battuta -->
+                    <rect x="161" y="79" width="4" height="20" fill="#0f172a"/>
+                    <!-- Freccia direzione scorrimento -->
+                    <line x1="110" y1="65" x2="145" y2="65" stroke="#2563eb" stroke-width="1.5"/>
+                    <polyline points="140,61 146,65 140,69" fill="none" stroke="#2563eb" stroke-width="1.5"/>
+                    <text x="120" y="122" font-family="JetBrains Mono" font-size="10" fill="#64748b" text-anchor="middle">CONTROTELAIO INTERNO</text>
+                </svg>`,
+                options: [
+                    "Porta scorrevole esterno muro",
+                    "Porta scorrevole a scomparsa (scrigno)",
+                    "Porta basculante",
+                    "Parete vetrata fissa"
+                ],
+                correctIndex: 1,
+                explanation: "Nella porta scorrevole a scomparsa (detta comunemente 'scrigno'), il pannello scorre all'interno di un controtelaio metallico murato nella parete, lasciando libere entrambe le facce del muro."
+            },
+            {
+                id: "porta-scorrevole-esterna",
+                category: "Serramenti Interni",
+                question: "Come si distingue questa porta scorrevole rispetto a quella a scomparsa?",
+                legend: "Il pannello dell'anta e il binario sono posizionati parallelamente ma fuori dal filo muro.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-wall-3" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="6" stroke="#64748b" stroke-width="1.2" />
+                        </pattern>
+                    </defs>
+                    <!-- Muro sinistro pieno -->
+                    <rect x="20" y="82" width="80" height="18" fill="url(#hatch-wall-3)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Muro destro pieno -->
+                    <rect x="165" y="82" width="55" height="18" fill="url(#hatch-wall-3)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Binario superiore esterno -->
+                    <line x1="35" y1="73" x2="165" y2="73" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4,2"/>
+                    <!-- Anta scorrevole esterna al muro -->
+                    <rect x="65" y="71" width="70" height="6" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.2"/>
+                    <!-- Freccia direzione -->
+                    <line x1="100" y1="56" x2="140" y2="56" stroke="#2563eb" stroke-width="1.5"/>
+                    <polyline points="135,52 141,56 135,60" fill="none" stroke="#2563eb" stroke-width="1.5"/>
+                    <text x="120" y="125" font-family="JetBrains Mono" font-size="10" fill="#64748b" text-anchor="middle">BINARIO ESTERNO MURO</text>
+                </svg>`,
+                options: [
+                    "Porta a ventola (doppia azione)",
+                    "Porta scorrevole a scomparsa",
+                    "Porta scorrevole esterno muro",
+                    "Porta blindata d'ingresso"
+                ],
+                correctIndex: 2,
+                explanation: "La porta scorrevole esterno muro scorre lungo un binario fissato sulla parete; in pianta l'anta viene disegnata parallela e adiacente al filo esterno della muratura, senza intaccarne lo spessore."
+            },
+            {
+                id: "finestra",
+                category: "Serramenti Esterni",
+                question: "Quale elemento architettonico è rappresentato su questa parete perimetrale?",
+                legend: "Notare le linee continue del davanzale (esterno e interno) e il telaio centrale senza arco di apertura.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-ext-1" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" stroke-width="2" />
+                        </pattern>
+                    </defs>
+                    <!-- Etichette Esterno / Interno -->
+                    <text x="120" y="38" font-family="JetBrains Mono" font-size="10" fill="#64748b" text-anchor="middle">ESTERNO</text>
+                    <text x="120" y="148" font-family="JetBrains Mono" font-size="10" fill="#64748b" text-anchor="middle">INTERNO</text>
+                    
+                    <!-- Muro perimetrale sinistro e destro -->
+                    <rect x="15" y="72" width="55" height="36" fill="url(#hatch-ext-1)" stroke="#0f172a" stroke-width="2.5"/>
+                    <rect x="170" y="72" width="55" height="36" fill="url(#hatch-ext-1)" stroke="#0f172a" stroke-width="2.5"/>
+                    
+                    <!-- Sporgenza davanzale esterno -->
+                    <rect x="66" y="67" width="108" height="5" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- Linee filo muro interno ed esterno -->
+                    <line x1="70" y1="72" x2="170" y2="72" stroke="#0f172a" stroke-width="1.5"/>
+                    <line x1="70" y1="108" x2="170" y2="108" stroke="#0f172a" stroke-width="1.5"/>
+                    
+                    <!-- Infisso / Vetrocamera centrale (evidenziato) -->
+                    <rect x="70" y="86" width="100" height="8" fill="#dbeafe" stroke="#2563eb" stroke-width="1.8"/>
+                    <line x1="70" y1="90" x2="170" y2="90" stroke="#2563eb" stroke-width="1.2"/>
+                    <!-- Montante centrale (2 ante) -->
+                    <rect x="118" y="85" width="4" height="10" fill="#2563eb"/>
+                </svg>`,
+                options: [
+                    "Finestra",
+                    "Portafinestra",
+                    "Porta d'ingresso",
+                    "Setto in vetrocemento"
+                ],
+                correctIndex: 0,
+                explanation: "In una sezione orizzontale standard (presa a circa 1,20 m da terra), la finestra taglia il muro e il serramento: si vedono le linee continue del davanzale (spesso aggettante verso l'esterno) e le linee parallele del telaio/vetro, senza arco di apertura a pavimento."
+            },
+            {
+                id: "portafinestra",
+                category: "Serramenti Esterni",
+                question: "Che cosa distingue questo serramento perimetrale da una semplice finestra?",
+                legend: "Oltre al telaio esterno e alla soglia, sono disegnati gli archi di apertura delle ante verso l'interno.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-ext-2" width="8" height="8" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="8" stroke="#334155" stroke-width="2" />
+                        </pattern>
+                    </defs>
+                    <text x="120" y="26" font-family="JetBrains Mono" font-size="10" fill="#64748b" text-anchor="middle">BALCONE / ESTERNO</text>
+                    
+                    <!-- Muro perimetrale -->
+                    <rect x="15" y="45" width="55" height="34" fill="url(#hatch-ext-2)" stroke="#0f172a" stroke-width="2.5"/>
+                    <rect x="170" y="45" width="55" height="34" fill="url(#hatch-ext-2)" stroke="#0f172a" stroke-width="2.5"/>
+                    
+                    <!-- Soglia a pavimento -->
+                    <line x1="70" y1="45" x2="170" y2="45" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="70" y1="79" x2="170" y2="79" stroke="#0f172a" stroke-width="1.2"/>
+                    
+                    <!-- Infisso chiuso (rappresentazione doppia) -->
+                    <rect x="70" y="58" width="100" height="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+                    
+                    <!-- Due ante aperte verso l'interno -->
+                    <rect x="70" y="79" width="4" height="48" fill="#2563eb"/>
+                    <rect x="166" y="79" width="4" height="48" fill="#2563eb"/>
+                    
+                    <!-- Archi di apertura -->
+                    <path d="M 74 127 A 48 48 0 0 0 120 79" fill="rgba(37, 99, 235, 0.07)" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="3,2"/>
+                    <path d="M 166 127 A 48 48 0 0 1 120 79" fill="rgba(37, 99, 235, 0.07)" stroke="#2563eb" stroke-width="1.3" stroke-dasharray="3,2"/>
+                </svg>`,
+                options: [
+                    "Finestra a nastro",
+                    "Portafinestra (a due ante)",
+                    "Cancello carrabile",
+                    "Lucernario a soffitto"
+                ],
+                correctIndex: 1,
+                explanation: "La portafinestra arriva fino al pavimento permettendo il passaggio verso balconi o giardini: per questo motivo combina il simbolo del serramento vetrato con l'arco di apertura tipico delle porte."
+            },
+            {
+                id: "muro-interno",
+                category: "Elementi Murari",
+                question: "Quale elemento divisorio è rappresentato da questa muratura sottile (spessore tipico 8-12 cm)?",
+                legend: "Muratura non portante con tratto sottile e campitura leggera (o doppio tratto vuoto).",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-tramezza" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="6" stroke="#3b82f6" stroke-width="1" />
+                        </pattern>
+                    </defs>
+                    <!-- Muro portante di riferimento a sinistra (spesso) -->
+                    <rect x="25" y="25" width="32" height="130" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.5"/>
+                    <text x="41" y="168" font-family="JetBrains Mono" font-size="9" fill="#64748b" text-anchor="middle">35 cm</text>
+
+                    <!-- Tramezza interna evidenziata (sottile) -->
+                    <rect x="57" y="83" width="155" height="12" fill="url(#hatch-tramezza)" stroke="#2563eb" stroke-width="1.8"/>
+                    
+                    <!-- Quota spessore -->
+                    <line x1="180" y1="68" x2="180" y2="110" stroke="#2563eb" stroke-width="1"/>
+                    <line x1="176" y1="83" x2="184" y2="83" stroke="#2563eb" stroke-width="1.5"/>
+                    <line x1="176" y1="95" x2="184" y2="95" stroke="#2563eb" stroke-width="1.5"/>
+                    <text x="192" y="75" font-family="JetBrains Mono" font-size="10" font-weight="bold" fill="#2563eb">10 cm</text>
+                </svg>`,
+                options: [
+                    "Muro esterno perimetrale",
+                    "Muro interno divisorio (tramezza)",
+                    "Setto portante in cemento armato",
+                    "Cavedio impiantistico"
+                ],
+                correctIndex: 1,
+                explanation: "Il muro interno divisorio (tramezza) ha uno spessore ridotto (solitamente 8-12 cm in laterizio forato o cartongesso), non ha funzione strutturale e viene disegnato con linee più sottili rispetto ai muri perimetrali."
+            },
+            {
+                id: "muro-esterno",
+                category: "Elementi Murari",
+                question: "Che cosa identifica questa muratura di forte spessore (30-45 cm) con tratto marcato e campitura fitta?",
+                legend: "Involucro perimetrale ad alto isolamento termo-acustico o struttura portante.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-portante" width="7" height="7" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="7" stroke="#1e3a8a" stroke-width="2" />
+                        </pattern>
+                    </defs>
+                    <!-- Angolo di muro esterno spesso evidenziato -->
+                    <path d="M 30 35 H 200 V 145 H 162 V 73 H 30 Z" fill="url(#hatch-portante)" stroke="#2563eb" stroke-width="3"/>
+                    
+                    <!-- Tramezza interna collegata per confronto -->
+                    <rect x="65" y="73" width="10" height="72" fill="#e2e8f0" stroke="#64748b" stroke-width="1.2"/>
+                    
+                    <!-- Quota spessore muro esterno -->
+                    <line x1="110" y1="22" x2="110" y2="86" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="105" y1="35" x2="115" y2="35" stroke="#0f172a" stroke-width="1.8"/>
+                    <line x1="105" y1="73" x2="115" y2="73" stroke="#0f172a" stroke-width="1.8"/>
+                    <text x="122" y="28" font-family="JetBrains Mono" font-size="10" font-weight="bold" fill="#0f172a">38 cm</text>
+                </svg>`,
+                options: [
+                    "Muro esterno / muro portante",
+                    "Tramezza in cartongesso",
+                    "Parapetto del balcone",
+                    "Controsoffitto ribassato"
+                ],
+                correctIndex: 0,
+                explanation: "I muri esterni (tamponamenti isolanti o muri maestri portanti) si riconoscono immediatamente per il loro spessore considerevole (30-45 cm), il contorno spessorato e la campitura diagonale fitta o scura."
+            },
+            {
+                id: "pilastro",
+                category: "Elementi Strutturali",
+                question: "Quale elemento strutturale verticale è indicato dal quadrato pieno/crociato inserito nella muratura?",
+                legend: "Elemento puntiforme portante in cemento armato o acciaio, campito in nero o con diagonali.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-wall-pil" width="7" height="7" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="7" stroke="#94a3b8" stroke-width="1.2" />
+                        </pattern>
+                    </defs>
+                    <!-- Muri di tamponamento collegati -->
+                    <rect x="20" y="78" width="84" height="24" fill="url(#hatch-wall-pil)" stroke="#475569" stroke-width="1.5"/>
+                    <rect x="136" y="78" width="84" height="24" fill="url(#hatch-wall-pil)" stroke="#475569" stroke-width="1.5"/>
+                    <rect x="108" y="106" width="12" height="55" fill="#f1f5f9" stroke="#475569" stroke-width="1.2"/>
+
+                    <!-- Pilastro strutturale evidenziato -->
+                    <rect x="104" y="74" width="32" height="32" fill="#1e3a8a" stroke="#2563eb" stroke-width="2.5"/>
+                    <line x1="104" y1="74" x2="136" y2="106" stroke="#93c5fd" stroke-width="1.2"/>
+                    <line x1="136" y1="74" x2="104" y2="106" stroke="#93c5fd" stroke-width="1.2"/>
+                    
+                    <text x="120" y="56" font-family="JetBrains Mono" font-size="10" font-weight="bold" fill="#2563eb" text-anchor="middle">30x30 cm (C.A.)</text>
+                </svg>`,
+                options: [
+                    "Pilastro strutturale",
+                    "Pozzetto d'ispezione fognario",
+                    "Camino / focolare",
+                    "Box doccia"
+                ],
+                correctIndex: 0,
+                explanation: "Il pilastro strutturale (solitamente in cemento armato o acciaio) è un elemento puntiforme verticale fondamentale per la statica dell'edificio: non può essere demolito e viene evidenziato con riempimento pieno (nero/scuro) o con diagonali incrociate."
+            },
+            {
+                id: "scala-rampa",
+                category: "Collegamenti Verticali",
+                question: "Nella rappresentazione di questa scala a rampa dritta, cosa indicano il cerchietto e la punta della freccia?",
+                legend: "La linea d'asse con cerchietto e freccia definisce il percorso e la direzione di marcia.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <!-- Struttura scala -->
+                    <rect x="75" y="20" width="90" height="140" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Gradini -->
+                    <line x1="75" y1="37.5" x2="165" y2="37.5" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="75" y1="55" x2="165" y2="55" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="75" y1="72.5" x2="165" y2="72.5" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="75" y1="90" x2="165" y2="90" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="75" y1="107.5" x2="165" y2="107.5" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="75" y1="125" x2="165" y2="125" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="75" y1="142.5" x2="165" y2="142.5" stroke="#0f172a" stroke-width="1.2"/>
+                    
+                    <!-- Linea di sezione obliqua (opzionale ma realistica) -->
+                    <line x1="68" y1="96" x2="172" y2="76" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5,3"/>
+
+                    <!-- Linea senso di salita evidenziata (lunga esattamente quanto la scala: da y=160 a y=20) -->
+                    <line x1="120" y1="160" x2="120" y2="21" stroke="#2563eb" stroke-width="2.5"/>
+                    <!-- Cerchietto esattamente sul bordo iniziale della rampa -->
+                    <circle cx="120" cy="160" r="4.5" fill="#2563eb"/>
+                    <!-- Punta della freccia esattamente sul bordo finale della rampa -->
+                    <polyline points="112,30 120,20 128,30" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`,
+                options: [
+                    "Il cerchietto indica il piano superiore e la freccia la discesa",
+                    "Il cerchietto indica il primo gradino in basso (partenza) e la freccia il senso di salita",
+                    "Indicano la pendenza dello scarico fognario",
+                    "Indicano la direzione del vento prevalente"
+                ],
+                correctIndex: 1,
+                explanation: "Per convenzione grafica universale (UNI 7310), nelle scale si indica sempre il senso di salita: il cerchietto pieno segnala il punto di partenza (primo gradino in basso), mentre la punta della freccia indica l'arrivo al piano superiore."
+            },
+            {
+                id: "scala-chiocciola",
+                category: "Collegamenti Verticali",
+                question: "Quale tipologia di collegamento verticale è rappresentata in questa pianta?",
+                legend: "Gradini a ventaglio disposti radialmente su 360° attorno a un piantone centrale.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <!-- Cerchio esterno scala (centro 120,90 - raggio 65) -->
+                    <circle cx="120" cy="90" r="65" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                    
+                    <!-- 16 gradini radiali su 360° completi (passo 22.5°) dal raggio inferiore 90° in senso orario fino a tornare a 90° -->
+                    <!-- 1. Primo gradino bordo iniziale (90° - verticale basso) -->
+                    <line x1="120" y1="90" x2="120" y2="155" stroke="#0f172a" stroke-width="2.4"/>
+                    <!-- 2. 112.5° -->
+                    <line x1="120" y1="90" x2="95.1" y2="150.1" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 3. 135° -->
+                    <line x1="120" y1="90" x2="74" y2="136" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 4. 157.5° -->
+                    <line x1="120" y1="90" x2="59.9" y2="114.9" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 5. 180° -->
+                    <line x1="120" y1="90" x2="55" y2="90" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 6. 202.5° -->
+                    <line x1="120" y1="90" x2="59.9" y2="65.1" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 7. 225° -->
+                    <line x1="120" y1="90" x2="74" y2="44" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 8. 247.5° -->
+                    <line x1="120" y1="90" x2="95.1" y2="29.9" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 9. 270° -->
+                    <line x1="120" y1="90" x2="120" y2="25" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 10. 292.5° -->
+                    <line x1="120" y1="90" x2="144.9" y2="29.9" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 11. 315° -->
+                    <line x1="120" y1="90" x2="166" y2="44" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 12. 337.5° -->
+                    <line x1="120" y1="90" x2="180.1" y2="65.1" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 13. 0° -->
+                    <line x1="120" y1="90" x2="185" y2="90" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 14. 22.5° -->
+                    <line x1="120" y1="90" x2="180.1" y2="114.9" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 15. 45° -->
+                    <line x1="120" y1="90" x2="166" y2="136" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- 16. 67.5° -->
+                    <line x1="120" y1="90" x2="144.9" y2="150.1" stroke="#0f172a" stroke-width="1.2"/>
+                    <!-- Linea di stacco/sovrapposizione finale ultimo gradino a 90° (tratteggiata leggera affiancata per mostrare la chiusura a 360°) -->
+                    <line x1="122.2" y1="100" x2="122.2" y2="154.8" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3,2"/>
+                    
+                    <!-- Palo centrale -->
+                    <circle cx="120" cy="90" r="10" fill="#1e293b" stroke="#0f172a" stroke-width="1.5"/>
+
+                    <!-- Linea di passo circolare a 360° completi (r=42): parte dal bordo del primo gradino (120, 132 a 90°),
+                         compie l'intero giro in senso orario e torna sul bordo finale dell'ultimo gradino (120, 132) -->
+                    <path d="M 120 132 A 42 42 0 1 1 120 48 A 42 42 0 0 1 123 131.9" fill="none" stroke="#2563eb" stroke-width="2.4"/>
+                    <!-- Cerchietto esattamente sul bordo iniziale del primo gradino (120, 132) -->
+                    <circle cx="120" cy="132" r="4" fill="#2563eb"/>
+                    <!-- Punta della freccia esattamente sul bordo finale dell'ultimo gradino (120, 132), orientata in senso orario verso sinistra -->
+                    <polyline points="128.5,126.5 121.5,132 128.5,137.5" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>`,
+                options: [
+                    "Scala a chiocciola (elicoidale)",
+                    "Ascensore panoramico circolare",
+                    "Tavolo rotondo della zona pranzo",
+                    "Vasca idromassaggio incassata"
+                ],
+                correctIndex: 0,
+                explanation: "La scala a chiocciola è rappresentata in pianta da un cerchio (o quadrato) con un palo centrale e gradini a forma di spicchio disposti radialmente, accompagnati da una freccia curva che mostra il verso di salita (orario o antiorario)."
+            },
+            {
+                id: "ingresso-principale",
+                category: "Accessi e Distribuzione",
+                question: "Che cosa indica il simbolo triangolare/freccia piena posizionato davanti a questa porta?",
+                legend: "Simbolo grafico universale utilizzato nelle planimetrie catastali e commerciali.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-ingr" width="7" height="7" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="7" stroke="#475569" stroke-width="1.8" />
+                        </pattern>
+                    </defs>
+                    <text x="120" y="32" font-family="JetBrains Mono" font-size="10" fill="#64748b" text-anchor="middle">PIANEROTTOLO CONDOMINIALE</text>
+                    
+                    <!-- Muro spessorato (pianerottolo/appartamento) -->
+                    <rect x="20" y="75" width="65" height="24" fill="url(#hatch-ingr)" stroke="#0f172a" stroke-width="2.2"/>
+                    <rect x="155" y="75" width="65" height="24" fill="url(#hatch-ingr)" stroke="#0f172a" stroke-width="2.2"/>
+                    
+                    <!-- Porta blindata aperta verso l'interno -->
+                    <rect x="85" y="99" width="6" height="62" fill="#0f172a"/>
+                    <path d="M 91 161 A 64 64 0 0 0 155 99" fill="none" stroke="#64748b" stroke-width="1.2" stroke-dasharray="3,2"/>
+                    
+                    <!-- Freccia / Triangolo pieno di ingresso -->
+                    <polygon points="120,68 108,48 132,48" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.5"/>
+                    
+                    <text x="190" y="135" font-family="JetBrains Mono" font-size="10" fill="#64748b" text-anchor="middle">INTERNO ALLOGGIO</text>
+                </svg>`,
+                options: [
+                    "Uscita di sicurezza antincendio",
+                    "Ingresso principale dell'appartamento",
+                    "Direzione di pendenza del pavimento",
+                    "Posizione del citofono"
+                ],
+                correctIndex: 1,
+                explanation: "Un triangolo pieno o una freccia marcata rivolta verso la soglia della porta identifica immediatamente l'ingresso principale dell'unità immobiliare rispetto alle porte interne o agli accessi secondari."
+            },
+            {
+                id: "canna-fumaria",
+                category: "Impianti e Volumi Tecnici",
+                question: "Che cosa rappresenta questo vano chiuso inserito nella muratura con una 'X' interna?",
+                legend: "Vano tecnico verticale non calpestabile che attraversa i solai dell'edificio.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-cav" width="7" height="7" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="7" stroke="#475569" stroke-width="1.6" />
+                        </pattern>
+                    </defs>
+                    <!-- Muratura circostante -->
+                    <rect x="25" y="65" width="75" height="30" fill="url(#hatch-cav)" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="140" y="65" width="75" height="30" fill="url(#hatch-cav)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Contorno sporgente cavedio -->
+                    <rect x="100" y="65" width="40" height="45" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+                    
+                    <!-- Vano cavo / cavedio evidenziato -->
+                    <rect x="106" y="71" width="28" height="33" fill="#eff6ff" stroke="#2563eb" stroke-width="1.8"/>
+                    <line x1="106" y1="71" x2="134" y2="104" stroke="#2563eb" stroke-width="1.8"/>
+                    <line x1="134" y1="71" x2="106" y2="104" stroke="#2563eb" stroke-width="1.8"/>
+                </svg>`,
+                options: [
+                    "Canna fumaria / cavedio impiantistico",
+                    "Armadio a muro con ante a battente",
+                    "Pilastro in legno lamellare",
+                    "Nicchia decorativa in cartongesso"
+                ],
+                correctIndex: 0,
+                explanation: "Un rettangolo o quadrato vuoto attraversato da due diagonali (a forma di 'X') indica un foro nel solaio o un cavedio impiantistico/canna fumaria: segnala un passaggio verticale per tubazioni o fumi, non utilizzabile come spazio calpestabile."
+            },
+            {
+                id: "sala-pranzo-living",
+                category: "Ambienti Zona Giorno",
+                question: "Quale ambiente dell'appartamento è identificato da questa disposizione di arredi in pianta?",
+                legend: "Layout funzionale con zona conviviale a 6 posti, area conversazione, porta d'accesso e portafinestra.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-env-13" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="6" stroke="#334155" stroke-width="1.6" />
+                        </pattern>
+                    </defs>
+                    <!-- Muro esterno superiore (18px) interrotto da portafinestra a destra (x=140..192) -->
+                    <rect x="6" y="6" width="134" height="18" fill="url(#hatch-env-13)" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="192" y="6" width="42" height="18" fill="url(#hatch-env-13)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Muro esterno sinistro (18px) interrotto da finestra (y=58..112) -->
+                    <rect x="6" y="24" width="18" height="34" fill="url(#hatch-env-13)" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="6" y="112" width="18" height="58" fill="url(#hatch-env-13)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Tramezza destra (8px) -->
+                    <rect x="226" y="24" width="8" height="146" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                    <!-- Tramezza inferiore (8px) interrotta da porta a battente (x=96..130) -->
+                    <rect x="24" y="162" width="72" height="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                    <rect x="130" y="162" width="96" height="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+
+                    <!-- Finestra muro sinistro (davanzale esterno + infisso doppia linea) -->
+                    <rect x="2" y="56" width="4" height="60" fill="#e2e8f0" stroke="#0f172a" stroke-width="1"/>
+                    <line x1="6" y1="58" x2="6" y2="112" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="24" y1="58" x2="24" y2="112" stroke="#0f172a" stroke-width="1.2"/>
+                    <rect x="12" y="58" width="6" height="54" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+                    <line x1="15" y1="58" x2="15" y2="112" stroke="#2563eb" stroke-width="1"/>
+
+                    <!-- Portafinestra muro superiore (soglia + infisso + battente aperto verso l'interno) -->
+                    <line x1="140" y1="6" x2="192" y2="6" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="140" y1="24" x2="192" y2="24" stroke="#0f172a" stroke-width="1.2"/>
+                    <rect x="140" y="13" width="52" height="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.1"/>
+                    <rect x="189" y="24" width="3" height="36" fill="#0f172a"/>
+                    <path d="M 189 60 A 36 36 0 0 1 153 24" fill="rgba(37, 99, 235, 0.06)" stroke="#0f172a" stroke-width="1.1" stroke-dasharray="3,2.5"/>
+
+                    <!-- Porta d'ingresso interna a battente in basso (apertura verso l'interno a sinistra) -->
+                    <rect x="96" y="161" width="2.5" height="10" fill="#0f172a"/>
+                    <rect x="127.5" y="161" width="2.5" height="10" fill="#0f172a"/>
+                    <rect x="98.5" y="132" width="3" height="29" fill="#0f172a"/>
+                    <path d="M 101.5 132 A 29 29 0 0 1 127.5 161" fill="rgba(37, 99, 235, 0.06)" stroke="#0f172a" stroke-width="1.1" stroke-dasharray="3,2.5"/>
+
+                    <!-- Tavolo da pranzo rettangolare a sinistra con 6 sedie -->
+                    <!-- Sedie superiori -->
+                    <rect x="44" y="38" width="12" height="8" rx="1.5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+                    <rect x="44" y="38" width="12" height="2.5" fill="#2563eb"/>
+                    <rect x="64" y="38" width="12" height="8" rx="1.5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+                    <rect x="64" y="38" width="12" height="2.5" fill="#2563eb"/>
+                    <rect x="84" y="38" width="12" height="8" rx="1.5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+                    <rect x="84" y="38" width="12" height="2.5" fill="#2563eb"/>
+                    <!-- Sedie inferiori -->
+                    <rect x="44" y="86" width="12" height="8" rx="1.5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+                    <rect x="44" y="91.5" width="12" height="2.5" fill="#2563eb"/>
+                    <rect x="64" y="86" width="12" height="8" rx="1.5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+                    <rect x="64" y="91.5" width="12" height="2.5" fill="#2563eb"/>
+                    <rect x="84" y="86" width="12" height="8" rx="1.5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+                    <rect x="84" y="91.5" width="12" height="2.5" fill="#2563eb"/>
+                    <!-- Piano tavolo -->
+                    <rect x="38" y="48" width="64" height="36" rx="2" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+
+                    <!-- Divano ad L nella zona giorno a destra -->
+                    <path d="M 144 68 H 214 V 126 H 190 V 92 H 144 Z" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+                    <!-- Schienale divano ad L -->
+                    <path d="M 144 68 H 214 V 126 H 208 V 74 H 144 Z" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.1"/>
+                    <!-- Divisione sedute -->
+                    <line x1="168" y1="74" x2="168" y2="92" stroke="#2563eb" stroke-width="1"/>
+                    <line x1="190" y1="74" x2="190" y2="92" stroke="#2563eb" stroke-width="1"/>
+                    <line x1="190" y1="106" x2="208" y2="106" stroke="#2563eb" stroke-width="1"/>
+
+                    <!-- Tavolino basso -->
+                    <rect x="148" y="102" width="32" height="18" rx="1.5" fill="#f8fafc" stroke="#2563eb" stroke-width="1.3"/>
+
+                    <!-- Mobile TV lungo tramezza inferiore destra -->
+                    <rect x="146" y="144" width="66" height="13" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+                    <line x1="162" y1="148" x2="196" y2="148" stroke="#1e3a8a" stroke-width="1.8"/>
+                </svg>`,
+                options: [
+                    "Sala da pranzo / Living room",
+                    "Camera doppia",
+                    "Cucina abitabile",
+                    "Ingresso e disimpegno"
+                ],
+                correctIndex: 0,
+                explanation: "La presenza combinata di tavolo da pranzo con sedie (6 posti) e zona conversazione con divano ad L, tavolino basso e mobile soggiorno, serviti da finestra e portafinestra, identifica l'ambiente living / zona giorno."
+            },
+            {
+                id: "cucina",
+                category: "Ambienti Zona Giorno",
+                question: "Quale locale funzionale è rappresentato da questa simbologia di arredo fisso?",
+                legend: "Blocco attrezzato sotto finestra con lavello, fuochi, frigorifero, piano snack e porta scrigno.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-env-14" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="6" stroke="#334155" stroke-width="1.6" />
+                        </pattern>
+                    </defs>
+                    <!-- Muro esterno superiore (18px) interrotto da finestra sopra lavello (x=76..136) -->
+                    <rect x="16" y="6" width="60" height="18" fill="url(#hatch-env-14)" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="136" y="6" width="88" height="18" fill="url(#hatch-env-14)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Tramezza sinistra (8px) -->
+                    <rect x="16" y="24" width="8" height="146" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                    <!-- Tramezza destra (8px) -->
+                    <rect x="216" y="24" width="8" height="146" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                    <!-- Tramezza inferiore (8px) con porta scorrevole a scomparsa (scrigno) x=136..172 -->
+                    <rect x="24" y="162" width="112" height="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                    <!-- Tasca controtelaio scrigno nella tramezza inferiore sinistra -->
+                    <rect x="96" y="164" width="40" height="4" fill="#ffffff" stroke="#2563eb" stroke-width="1" stroke-dasharray="2.5,1.5"/>
+                    <!-- Anta scorrevole semi-estratta -->
+                    <rect x="116" y="164.5" width="38" height="3" fill="#2563eb" stroke="#1e3a8a" stroke-width="0.8"/>
+                    <!-- Stipite battuta destra -->
+                    <rect x="172" y="161" width="3" height="10" fill="#0f172a"/>
+                    <rect x="175" y="162" width="41" height="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+
+                    <!-- Finestra superiore (davanzale esterno + infisso doppia linea) -->
+                    <rect x="74" y="2" width="64" height="4" fill="#e2e8f0" stroke="#0f172a" stroke-width="1"/>
+                    <line x1="76" y1="6" x2="136" y2="6" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="76" y1="24" x2="136" y2="24" stroke="#0f172a" stroke-width="1.2"/>
+                    <rect x="76" y="12" width="60" height="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+                    <line x1="76" y1="15" x2="136" y2="15" stroke="#2563eb" stroke-width="1"/>
+
+                    <!-- Piano di lavoro ad L lungo parete superiore e destra -->
+                    <path d="M 24 24 H 216 V 114 H 186 V 54 H 24 Z" fill="#f8fafc" stroke="#2563eb" stroke-width="1.6"/>
+
+                    <!-- Frigorifero (in alto a sinistra) -->
+                    <rect x="24" y="24" width="34" height="30" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+                    <line x1="24" y1="24" x2="58" y2="54" stroke="#2563eb" stroke-width="1"/>
+                    <line x1="58" y1="24" x2="24" y2="54" stroke="#2563eb" stroke-width="1"/>
+
+                    <!-- Lavello a due vasche centrato sotto la finestra -->
+                    <rect x="76" y="27" width="58" height="23" rx="2" fill="#eff6ff" stroke="#2563eb" stroke-width="1.3"/>
+                    <rect x="80" y="30" width="16" height="17" rx="2" fill="#ffffff" stroke="#2563eb" stroke-width="1.1"/>
+                    <circle cx="88" cy="38.5" r="1.6" fill="#2563eb"/>
+                    <rect x="99" y="30" width="16" height="17" rx="2" fill="#ffffff" stroke="#2563eb" stroke-width="1.1"/>
+                    <circle cx="107" cy="38.5" r="1.6" fill="#2563eb"/>
+                    <line x1="97.5" y1="26" x2="97.5" y2="32" stroke="#1e3a8a" stroke-width="1.6"/>
+                    <line x1="120" y1="31" x2="120" y2="46" stroke="#2563eb" stroke-width="1"/>
+                    <line x1="124" y1="31" x2="124" y2="46" stroke="#2563eb" stroke-width="1"/>
+                    <line x1="128" y1="31" x2="128" y2="46" stroke="#2563eb" stroke-width="1"/>
+
+                    <!-- Piano cottura a 4 fuochi -->
+                    <rect x="144" y="27" width="40" height="23" rx="2" fill="#ffffff" stroke="#2563eb" stroke-width="1.3"/>
+                    <circle cx="154" cy="34" r="3.8" fill="none" stroke="#2563eb" stroke-width="1.3"/>
+                    <circle cx="154" cy="34" r="1.3" fill="#2563eb"/>
+                    <circle cx="174" cy="34" r="2.8" fill="none" stroke="#2563eb" stroke-width="1.3"/>
+                    <circle cx="174" cy="34" r="1.1" fill="#2563eb"/>
+                    <circle cx="154" cy="43" r="2.8" fill="none" stroke="#2563eb" stroke-width="1.3"/>
+                    <circle cx="154" cy="43" r="1.1" fill="#2563eb"/>
+                    <circle cx="174" cy="43" r="4" fill="none" stroke="#2563eb" stroke-width="1.3"/>
+                    <circle cx="174" cy="43" r="1.3" fill="#2563eb"/>
+
+                    <!-- Tavolo colazione / snack a sinistra con 2 sedie -->
+                    <rect x="34" y="96" width="62" height="32" rx="2" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+                    <rect x="46" y="86" width="12" height="8" rx="1.5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+                    <rect x="46" y="86" width="12" height="2.5" fill="#2563eb"/>
+                    <rect x="72" y="86" width="12" height="8" rx="1.5" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+                    <rect x="72" y="86" width="12" height="2.5" fill="#2563eb"/>
+                </svg>`,
+                options: [
+                    "Cucina",
+                    "Bagno e lavanderia",
+                    "Ripostiglio",
+                    "Sala da pranzo / Living room"
+                ],
+                correctIndex: 0,
+                explanation: "Il blocco operativo lungo parete con lavello sotto finestra, piano cottura a quattro fuochi e colonna frigorifero, servito da porta scorrevole a scomparsa, identifica l'ambiente cucina."
+            },
+            {
+                id: "bagno",
+                category: "Servizi Igienici",
+                question: "Quale locale dell'appartamento è individuato da questi quattro elementi sanitari?",
+                legend: "Apparecchi igienico-sanitari con finestra superiore e porta a battente interna.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-env-15" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="6" stroke="#334155" stroke-width="1.6" />
+                        </pattern>
+                    </defs>
+                    <!-- Muro esterno superiore (18px) interrotto da finestra bagno (x=82..126) -->
+                    <rect x="28" y="6" width="54" height="18" fill="url(#hatch-env-15)" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="126" y="6" width="86" height="18" fill="url(#hatch-env-15)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Tramezza sinistra (8px) -->
+                    <rect x="28" y="24" width="8" height="146" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                    <!-- Tramezza destra (8px) -->
+                    <rect x="204" y="24" width="8" height="146" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                    <!-- Tramezza inferiore (8px) con porta a battente a destra (x=156..188) -->
+                    <rect x="36" y="162" width="120" height="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                    <rect x="188" y="162" width="16" height="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+
+                    <!-- Finestra bagno sul muro esterno superiore -->
+                    <rect x="80" y="2" width="48" height="4" fill="#e2e8f0" stroke="#0f172a" stroke-width="1"/>
+                    <line x1="82" y1="6" x2="126" y2="6" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="82" y1="24" x2="126" y2="24" stroke="#0f172a" stroke-width="1.2"/>
+                    <rect x="82" y="12" width="44" height="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+                    <line x1="82" y1="15" x2="126" y2="15" stroke="#2563eb" stroke-width="1"/>
+
+                    <!-- Porta a battente in basso a destra (incernierata a destra, apre contro la tramezza destra senza toccare sanitari) -->
+                    <rect x="156" y="161" width="2.5" height="10" fill="#0f172a"/>
+                    <rect x="185.5" y="161" width="2.5" height="10" fill="#0f172a"/>
+                    <rect x="182.5" y="134" width="3" height="27" fill="#0f172a"/>
+                    <path d="M 182.5 134 A 27 27 0 0 0 158.5 161" fill="rgba(37, 99, 235, 0.06)" stroke="#0f172a" stroke-width="1.1" stroke-dasharray="3,2.5"/>
+
+                    <!-- Piatto doccia quadrato nell'angolo in alto a destra -->
+                    <rect x="142" y="24" width="62" height="60" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+                    <line x1="142" y1="24" x2="204" y2="84" stroke="#2563eb" stroke-width="1" stroke-dasharray="3,2"/>
+                    <line x1="204" y1="24" x2="142" y2="84" stroke="#2563eb" stroke-width="1" stroke-dasharray="3,2"/>
+                    <circle cx="173" cy="54" r="3.8" fill="#ffffff" stroke="#2563eb" stroke-width="1.4"/>
+                    <circle cx="173" cy="54" r="1.4" fill="#2563eb"/>
+
+                    <!-- Lavabo sagomato a parete sinistra -->
+                    <path d="M 36 36 H 58 C 64 36 66 41 66 50 C 66 59 64 64 58 64 H 36 Z" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+                    <ellipse cx="52" cy="50" rx="8.5" ry="9.5" fill="#ffffff" stroke="#2563eb" stroke-width="1.1"/>
+                    <circle cx="50" cy="50" r="1.6" fill="#2563eb"/>
+                    <line x1="36" y1="50" x2="44" y2="50" stroke="#1e3a8a" stroke-width="1.8"/>
+
+                    <!-- Vaso (WC) con cassetta a muro a sinistra -->
+                    <rect x="36" y="78" width="9" height="22" rx="1" fill="#bfdbfe" stroke="#2563eb" stroke-width="1.3"/>
+                    <path d="M 45 80 H 60 C 68 80 73 84 73 89 C 73 94 68 98 60 98 H 45 Z" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+                    <ellipse cx="59" cy="89" rx="9.5" ry="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.1"/>
+
+                    <!-- Bidet a sinistra in basso -->
+                    <path d="M 36 112 H 59 C 67 112 72 116 72 121 C 72 126 67 130 59 130 H 36 Z" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+                    <ellipse cx="57" cy="121" rx="9.5" ry="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.1"/>
+                    <circle cx="56" cy="121" r="1.6" fill="#2563eb"/>
+                    <line x1="36" y1="121" x2="45" y2="121" stroke="#1e3a8a" stroke-width="1.8"/>
+                </svg>`,
+                options: [
+                    "Bagno",
+                    "Ripostiglio",
+                    "Cucina",
+                    "Cavedio impiantistico"
+                ],
+                correctIndex: 0,
+                explanation: "L'ambiente bagno si riconosce dalla simbologia standard dei sanitari (lavabo, WC, bidet e piatto doccia con piletta) abbinata a finestra di aerazione e porta a battente."
+            },
+            {
+                id: "camera-singola",
+                category: "Ambienti Zona Notte",
+                question: "Quale tipologia di stanza della zona notte è rappresentata in questa planimetria?",
+                legend: "Letto a una piazza, comodino, armadio a 2 ante, scrivania, finestra e porta d'ingresso.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-env-16" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="6" stroke="#334155" stroke-width="1.6" />
+                        </pattern>
+                    </defs>
+                    <!-- Muro esterno superiore (18px) con finestra (x=88..146) -->
+                    <rect x="20" y="6" width="68" height="18" fill="url(#hatch-env-16)" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="146" y="6" width="76" height="18" fill="url(#hatch-env-16)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Muro esterno destro (18px) -->
+                    <rect x="204" y="24" width="18" height="146" fill="url(#hatch-env-16)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Tramezza sinistra (8px) -->
+                    <rect x="20" y="24" width="8" height="146" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                    <!-- Tramezza inferiore (8px) con porta a battente in basso a sinistra (x=38..70) -->
+                    <rect x="28" y="162" width="10" height="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                    <rect x="70" y="162" width="134" height="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+
+                    <!-- Finestra muro esterno superiore -->
+                    <rect x="86" y="2" width="62" height="4" fill="#e2e8f0" stroke="#0f172a" stroke-width="1"/>
+                    <line x1="88" y1="6" x2="146" y2="6" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="88" y1="24" x2="146" y2="24" stroke="#0f172a" stroke-width="1.2"/>
+                    <rect x="88" y="12" width="58" height="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+                    <line x1="88" y1="15" x2="146" y2="15" stroke="#2563eb" stroke-width="1"/>
+
+                    <!-- Porta d'ingresso a battente in basso a sinistra (incernierata a sinistra contro tramezza) -->
+                    <rect x="38" y="161" width="2.5" height="10" fill="#0f172a"/>
+                    <rect x="67.5" y="161" width="2.5" height="10" fill="#0f172a"/>
+                    <rect x="40.5" y="134" width="3" height="27" fill="#0f172a"/>
+                    <path d="M 43.5 134 A 27 27 0 0 1 67.5 161" fill="rgba(37, 99, 235, 0.06)" stroke="#0f172a" stroke-width="1.1" stroke-dasharray="3,2.5"/>
+
+                    <!-- Letto singolo (44x88) accostato alla parete sinistra in alto -->
+                    <rect x="28" y="28" width="44" height="88" rx="2" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+                    <rect x="28" y="28" width="44" height="5" fill="#1e3a8a"/>
+                    <!-- Un solo cuscino -->
+                    <rect x="34" y="36" width="32" height="14" rx="2.5" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
+                    <!-- Risvolto lenzuolo -->
+                    <line x1="28" y1="56" x2="72" y2="56" stroke="#2563eb" stroke-width="1.3"/>
+                    <line x1="28" y1="61" x2="72" y2="61" stroke="#2563eb" stroke-width="1" stroke-dasharray="3,2"/>
+
+                    <!-- Singolo comodino accanto al letto -->
+                    <rect x="75" y="28" width="20" height="20" rx="1" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+
+                    <!-- Scrivania con sedia lungo il muro esterno destro -->
+                    <rect x="160" y="36" width="44" height="26" rx="1" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+                    <rect x="174" y="65" width="15" height="11" rx="2" fill="#eff6ff" stroke="#2563eb" stroke-width="1.2"/>
+                    <rect x="174" y="73.5" width="15" height="2.5" fill="#2563eb"/>
+
+                    <!-- Armadio a 2 ante lungo tramezza inferiore destra -->
+                    <rect x="122" y="134" width="82" height="28" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+                    <line x1="163" y1="134" x2="163" y2="162" stroke="#2563eb" stroke-width="1.3"/>
+                    <line x1="122" y1="134" x2="163" y2="162" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="3,2"/>
+                    <line x1="163" y1="134" x2="204" y2="162" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="3,2"/>
+                </svg>`,
+                options: [
+                    "Camera singola",
+                    "Camera doppia / matrimoniale",
+                    "Sala da pranzo / Living room",
+                    "Ripostiglio"
+                ],
+                correctIndex: 0,
+                explanation: "Un solo letto a una piazza con singolo cuscino, comodino, scrivania e armadio a due ante, completo di finestra su muro esterno e porta d'ingresso, identifica la camera singola."
+            },
+            {
+                id: "camera-doppia",
+                category: "Ambienti Zona Notte",
+                question: "Quale ambiente della zona notte è identificato da questo schema distributivo?",
+                legend: "Letto a due piazze con doppi cuscini, due comodini, guardaroba a 4 ante, ampia finestra e porta.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <defs>
+                        <pattern id="hatch-env-17" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+                            <line x1="0" y1="0" x2="0" y2="6" stroke="#334155" stroke-width="1.6" />
+                        </pattern>
+                    </defs>
+                    <!-- Muro esterno superiore (18px) con finestra larga a destra (x=152..214) -->
+                    <rect x="14" y="6" width="138" height="18" fill="url(#hatch-env-17)" stroke="#0f172a" stroke-width="2"/>
+                    <rect x="214" y="6" width="12" height="18" fill="url(#hatch-env-17)" stroke="#0f172a" stroke-width="2"/>
+                    <!-- Tramezza sinistra (8px) -->
+                    <rect x="14" y="24" width="8" height="146" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                    <!-- Tramezza destra (8px) -->
+                    <rect x="218" y="24" width="8" height="146" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                    <!-- Tramezza inferiore (8px) con porta a battente in basso a sinistra (x=30..62) -->
+                    <rect x="22" y="162" width="8" height="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+                    <rect x="62" y="162" width="156" height="8" fill="#e2e8f0" stroke="#0f172a" stroke-width="1.5"/>
+
+                    <!-- Finestra larga su muro esterno superiore destro (davanzale esterno + infisso a 2 ante) -->
+                    <rect x="150" y="2" width="66" height="4" fill="#e2e8f0" stroke="#0f172a" stroke-width="1"/>
+                    <line x1="152" y1="6" x2="214" y2="6" stroke="#0f172a" stroke-width="1.2"/>
+                    <line x1="152" y1="24" x2="214" y2="24" stroke="#0f172a" stroke-width="1.2"/>
+                    <rect x="152" y="12" width="62" height="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.2"/>
+                    <line x1="152" y1="15" x2="214" y2="15" stroke="#2563eb" stroke-width="1"/>
+                    <rect x="182" y="11" width="2" height="8" fill="#2563eb"/>
+
+                    <!-- Porta d'ingresso a battente in basso a sinistra -->
+                    <rect x="30" y="161" width="2.5" height="10" fill="#0f172a"/>
+                    <rect x="59.5" y="161" width="2.5" height="10" fill="#0f172a"/>
+                    <rect x="32.5" y="134" width="3" height="27" fill="#0f172a"/>
+                    <path d="M 35.5 134 A 27 27 0 0 1 59.5 161" fill="rgba(37, 99, 235, 0.06)" stroke="#0f172a" stroke-width="1.1" stroke-dasharray="3,2.5"/>
+
+                    <!-- Comodino sinistro -->
+                    <rect x="28" y="24" width="19" height="19" rx="1" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+                    <!-- Comodino destro -->
+                    <rect x="129" y="24" width="19" height="19" rx="1" fill="#dbeafe" stroke="#2563eb" stroke-width="1.4"/>
+
+                    <!-- Letto matrimoniale (76x88) accostato alla parete superiore -->
+                    <rect x="50" y="24" width="76" height="88" rx="2" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
+                    <rect x="50" y="24" width="76" height="5" fill="#1e3a8a"/>
+                    <!-- Due cuscini affiancati -->
+                    <rect x="55" y="32" width="30" height="13" rx="2.5" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
+                    <rect x="91" y="32" width="30" height="13" rx="2.5" fill="#ffffff" stroke="#2563eb" stroke-width="1.2"/>
+                    <!-- Risvolto lenzuolo -->
+                    <line x1="50" y1="51" x2="126" y2="51" stroke="#2563eb" stroke-width="1.3"/>
+                    <line x1="50" y1="56" x2="126" y2="56" stroke="#2563eb" stroke-width="1" stroke-dasharray="3,2"/>
+
+                    <!-- Ampio armadio guardaroba a 4 ante lungo tramezza inferiore destra -->
+                    <rect x="82" y="136" width="136" height="26" fill="#dbeafe" stroke="#2563eb" stroke-width="1.6"/>
+                    <line x1="116" y1="136" x2="116" y2="162" stroke="#2563eb" stroke-width="1.2"/>
+                    <line x1="150" y1="136" x2="150" y2="162" stroke="#2563eb" stroke-width="1.2"/>
+                    <line x1="184" y1="136" x2="184" y2="162" stroke="#2563eb" stroke-width="1.2"/>
+                    <line x1="82" y1="136" x2="116" y2="162" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="3,2"/>
+                    <line x1="116" y1="136" x2="150" y2="162" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="3,2"/>
+                    <line x1="150" y1="136" x2="184" y2="162" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="3,2"/>
+                    <line x1="184" y1="136" x2="218" y2="162" stroke="#2563eb" stroke-width="0.9" stroke-dasharray="3,2"/>
+                </svg>`,
+                options: [
+                    "Camera doppia / matrimoniale",
+                    "Camera singola",
+                    "Sala da pranzo / Living room",
+                    "Ingresso principale"
+                ],
+                correctIndex: 0,
+                explanation: "Il letto matrimoniale con due cuscini affiancati, doppi comodini laterali e guardaroba a quattro ante, uniti a un'ampia finestra e porta d'accesso, identifica la camera doppia."
+            },
+            {
+                id: "ripostiglio",
+                category: "Vani di Servizio",
+                question: "Quale piccolo vano accessorio è rappresentato da questa pianta di dimensioni contenute?",
+                legend: "Locale cieco (senza finestra) attrezzato con scaffalature perimetrali e porta interna a battente.",
+                svg: `
+                <svg viewBox="0 0 240 180" class="w-full h-full">
+                    <!-- Parete superiore continua (tramezza interna 10 cm, spessore 6px) -->
+                    <rect x="54" y="18" width="132" height="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+                    <!-- Parete sinistra continua (tramezza interna 10 cm, spessore 6px, senza finestra) -->
+                    <rect x="54" y="24" width="6" height="144" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+                    <!-- Parete destra continua (tramezza interna 10 cm, spessore 6px) -->
+                    <rect x="180" y="24" width="6" height="144" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+                    <!-- Parete inferiore (tramezza interna 6px) con porta a battente (x=104..136) -->
+                    <rect x="60" y="162" width="44" height="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+                    <rect x="136" y="162" width="44" height="6" fill="#e2e8f0" stroke="#1e293b" stroke-width="1.5"/>
+
+                    <!-- Porta d'ingresso a battente in basso (apertura verso l'interno) -->
+                    <rect x="104" y="161" width="2.5" height="8" fill="#0f172a"/>
+                    <rect x="133.5" y="161" width="2.5" height="8" fill="#0f172a"/>
+                    <rect x="106.5" y="135" width="3" height="27" fill="#0f172a"/>
+                    <path d="M 109.5 135 A 27 27 0 0 1 133.5 162" fill="rgba(37, 99, 235, 0.06)" stroke="#0f172a" stroke-width="1.1" stroke-dasharray="3,2.5"/>
+
+                    <!-- Scaffalatura / barra appendiabiti superiore -->
+                    <rect x="60" y="24" width="120" height="18" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+                    <line x1="60" y1="33" x2="180" y2="33" stroke="#2563eb" stroke-width="1" stroke-dasharray="3,2"/>
+                    <line x1="100" y1="24" x2="100" y2="42" stroke="#2563eb" stroke-width="1.1"/>
+                    <line x1="140" y1="24" x2="140" y2="42" stroke="#2563eb" stroke-width="1.1"/>
+
+                    <!-- Scaffalatura laterale sinistra -->
+                    <rect x="60" y="42" width="20" height="86" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+                    <line x1="70" y1="42" x2="70" y2="128" stroke="#2563eb" stroke-width="1" stroke-dasharray="3,2"/>
+                    <line x1="60" y1="70" x2="80" y2="70" stroke="#2563eb" stroke-width="1.1"/>
+                    <line x1="60" y1="99" x2="80" y2="99" stroke="#2563eb" stroke-width="1.1"/>
+
+                    <!-- Scaffalatura laterale destra + lavatrice/elettrodomestico -->
+                    <rect x="160" y="42" width="20" height="58" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+                    <line x1="170" y1="42" x2="170" y2="100" stroke="#2563eb" stroke-width="1" stroke-dasharray="3,2"/>
+                    <line x1="160" y1="71" x2="180" y2="71" stroke="#2563eb" stroke-width="1.1"/>
+                    <!-- Lavatrice in basso a destra -->
+                    <rect x="156" y="104" width="24" height="24" rx="1.5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+                    <circle cx="168" cy="116" r="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.1"/>
+                </svg>`,
+                options: [
+                    "Ripostiglio",
+                    "Bagno cieco",
+                    "Camera singola",
+                    "Canna fumaria / Cavedio"
+                ],
+                correctIndex: 0,
+                explanation: "Il ripostiglio è un vano di servizio compatto e generalmente cieco (senza finestra), delimitato da tramezze interne, attrezzato con scaffalature di profondità ridotta lungo le pareti e accessibile tramite una porta interna a battente."
+            }
+        ];
+
+        // Stato del Quiz
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let userAnswers = [];
+        let hasAnswered = false;
+
+        // Riferimenti DOM
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const scoreBadge = document.getElementById('score-badge');
+
+        const currentQNumEl = document.getElementById('current-q-num');
+        const totalQNumEl = document.getElementById('total-q-num');
+        const scoreValEl = document.getElementById('score-val');
+        const progressBar = document.getElementById('progress-bar');
+
+        const questionCategoryEl = document.getElementById('question-category');
+        const questionTextEl = document.getElementById('question-text');
+        const figNumEl = document.getElementById('fig-num');
+        const svgContainer = document.getElementById('svg-container');
+        const legendTextEl = document.getElementById('legend-text');
+        const optionsContainer = document.getElementById('options-container');
+
+        const feedbackBox = document.getElementById('feedback-box');
+        const feedbackIcon = document.getElementById('feedback-icon');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackExplanation = document.getElementById('feedback-explanation');
+        const nextBtnContainer = document.getElementById('next-btn-container');
+        const nextBtnText = document.getElementById('next-btn-text');
+
+        // Funzione per mescolare array (Fisher-Yates)
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Avvio del quiz
+        function startQuiz() {
+            // Mescola le domande e mescola anche l'ordine delle opzioni per ogni domanda
+            currentQuestions = shuffleArray(quizDatabase).map(q => {
+                const optionsWithFlag = q.options.map((opt, idx) => ({
+                    text: opt,
+                    isCorrect: idx === q.correctIndex
+                }));
+                const shuffledOptions = shuffleArray(optionsWithFlag);
+                return {
+                    ...q,
+                    shuffledOptions,
+                    newCorrectIndex: shuffledOptions.findIndex(o => o.isCorrect)
+                };
+            });
+
+            currentIndex = 0;
+            score = 0;
+            userAnswers = [];
+
+            startScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            scoreBadge.classList.remove('hidden');
+
+            totalQNumEl.textContent = currentQuestions.length;
+            scoreValEl.textContent = score;
+
+            renderQuestion();
+        }
+
+        // Renderizza la domanda corrente
+        function renderQuestion() {
+            hasAnswered = false;
+            const q = currentQuestions[currentIndex];
+
+            // Aggiorna contatori e barra
+            const qNumber = currentIndex + 1;
+            currentQNumEl.textContent = qNumber;
+            figNumEl.textContent = qNumber < 10 ? `0${qNumber}` : qNumber;
+            const progressPercent = (qNumber / currentQuestions.length) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+
+            // Testi e SVG
+            questionCategoryEl.textContent = q.category;
+            questionTextEl.textContent = q.question;
+            svgContainer.innerHTML = q.svg;
+            legendTextEl.textContent = q.legend;
+
+            // Nascondi feedback e bottone avanti
+            feedbackBox.classList.add('hidden');
+            nextBtnContainer.classList.add('hidden');
+
+            // Genera opzioni
+            optionsContainer.innerHTML = '';
+            const letters = ['A', 'B', 'C', 'D'];
+
+            q.shuffledOptions.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-blue-400 hover:bg-blue-50/40 flex items-center gap-3.5 cursor-pointer group';
+                btn.onclick = () => selectAnswer(idx);
+
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-lg bg-slate-100 group-hover:bg-blue-600 group-hover:text-white text-slate-700 font-mono-tech font-bold text-sm flex items-center justify-center shrink-0 transition-colors">
+                        ${letters[idx]}
+                    </span>
+                    <span class="text-sm sm:text-base font-medium text-slate-800">${opt.text}</span>
+                `;
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // Gestione selezione risposta
+        function selectAnswer(selectedIndex) {
+            if (hasAnswered) return;
+            hasAnswered = true;
+
+            const q = currentQuestions[currentIndex];
+            const isCorrect = selectedIndex === q.newCorrectIndex;
+            const buttons = optionsContainer.querySelectorAll('button');
+
+            if (isCorrect) {
+                score++;
+                scoreValEl.textContent = score;
+            }
+
+            // Salva nello storico per il riepilogo finale
+            userAnswers.push({
+                category: q.category,
+                correctName: q.options[q.correctIndex],
+                userChoice: q.shuffledOptions[selectedIndex].text,
+                isCorrect: isCorrect
+            });
+
+            // Stilizza tutti i bottoni
+            buttons.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove('hover:border-blue-400', 'hover:bg-blue-50/40', 'cursor-pointer');
+                const badge = btn.querySelector('span:first-child');
+
+                if (idx === q.newCorrectIndex) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50');
+                    badge.classList.remove('bg-slate-100', 'text-slate-700', 'group-hover:bg-blue-600');
+                    badge.classList.add('bg-emerald-600', 'text-white');
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.classList.remove('border-slate-200', 'bg-white');
+                    btn.classList.add('border-rose-500', 'bg-rose-50');
+                    badge.classList.remove('bg-slate-100', 'text-slate-700', 'group-hover:bg-blue-600');
+                    badge.classList.add('bg-rose-600', 'text-white');
+                } else {
+                    btn.classList.add('opacity-50');
+                }
+            });
+
+            // Mostra box feedback tecnico
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'text-emerald-900', 'bg-rose-50', 'border-rose-200', 'text-rose-900');
+            feedbackIcon.classList.remove('bg-emerald-600', 'bg-rose-600', 'text-white');
+
+            if (isCorrect) {
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-950');
+                feedbackIcon.classList.add('bg-emerald-600', 'text-white');
+                feedbackIcon.textContent = '✓';
+                feedbackTitle.textContent = 'Risposta Corretta!';
+            } else {
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-200', 'text-rose-950');
+                feedbackIcon.classList.add('bg-rose-600', 'text-white');
+                feedbackIcon.textContent = '✕';
+                feedbackTitle.textContent = `Risposta Errata — Simbolo: ${q.options[q.correctIndex]}`;
+            }
+
+            feedbackExplanation.textContent = q.explanation;
+
+            // Aggiorna testo bottone avanti
+            if (currentIndex === currentQuestions.length - 1) {
+                nextBtnText.textContent = 'Vedi Risultati Finali';
+            } else {
+                nextBtnText.textContent = 'Prossima Tavola';
+            }
+            nextBtnContainer.classList.remove('hidden');
+        }
+
+        // Passa alla domanda successiva o ai risultati
+        function nextQuestion() {
+            currentIndex++;
+            if (currentIndex < currentQuestions.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Schermata finale con valutazione
+        function showResults() {
+            quizScreen.classList.add('hidden');
+            scoreBadge.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            const total = currentQuestions.length;
+            const percentage = Math.round((score / total) * 100);
+            const grade = ((score / total) * 10).toFixed(1).replace('.0', '');
+
+            document.getElementById('final-score').textContent = score;
+            document.getElementById('final-total').textContent = total;
+            document.getElementById('final-percent').textContent = percentage;
+            document.getElementById('final-grade').textContent = `${grade}/10`;
+
+            const resultTitle = document.getElementById('result-title');
+            const resultSubtitle = document.getElementById('result-subtitle');
+            const resultBadge = document.getElementById('result-badge');
+            const finalGradeEl = document.getElementById('final-grade');
+
+            if (percentage >= 85) {
+                resultTitle.textContent = 'Livello: Progettista Esperto!';
+                resultSubtitle.textContent = 'Eccellente! Sai interpretare con precisione ogni dettaglio tecnico di una planimetria architettonica.';
+                resultBadge.innerHTML = `<svg class="w-10 h-10 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`;
+                resultBadge.className = 'inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-emerald-50 border-2 border-emerald-200 mb-5 shadow-inner';
+                finalGradeEl.className = 'text-2xl font-bold text-emerald-600 font-mono-tech';
+            } else if (percentage >= 60) {
+                resultTitle.textContent = 'Buona Conoscenza Tecnica';
+                resultSubtitle.textContent = 'Hai riconosciuto gran parte dei simboli principali. Ripassa i dettagli su cui hai avuto qualche dubbio per raggiungere la perfezione.';
+                resultBadge.innerHTML = `<svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 10h4.764a2 2 0 011.789 2.894l-3.5 7A2 2 0 0115.263 21h-4.017c-.163 0-.326-.02-.485-.06L7 20m7-10V5a2 2 0 00-2-2h-.095c-.5 0-.905.405-.905.905 0 .714-.211 1.412-.608 2.006L7 11v9m7-10h-2M7 20H5a2 2 0 01-2-2v-6a2 2 0 012-2h2.5"/></svg>`;
+                resultBadge.className = 'inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-blue-50 border-2 border-blue-200 mb-5 shadow-inner';
+                finalGradeEl.className = 'text-2xl font-bold text-blue-600 font-mono-tech';
+            } else {
+                resultTitle.textContent = 'Da Ripassare';
+                resultSubtitle.textContent = 'La lettura delle piante richiede un po\' di pratica con le convenzioni CAD. Riprova il quiz leggendo le spiegazioni tecniche!';
+                resultBadge.innerHTML = `<svg class="w-10 h-10 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>`;
+                resultBadge.className = 'inline-flex items-center justify-center w-20 h-20 rounded-2xl bg-amber-50 border-2 border-amber-200 mb-5 shadow-inner';
+                finalGradeEl.className = 'text-2xl font-bold text-amber-600 font-mono-tech';
+            }
+
+            // Popola distinta riepilogativa
+            const summaryList = document.getElementById('summary-list');
+            summaryList.innerHTML = '';
+
+            userAnswers.forEach((item, index) => {
+                const row = document.createElement('div');
+                row.className = `p-3 rounded-xl border flex items-center justify-between gap-3 text-sm ${
+                    item.isCorrect ? 'bg-emerald-50/60 border-emerald-200' : 'bg-rose-50/60 border-rose-200'
+                }`;
+
+                row.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${
+                            item.isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'
+                        }">
+                            ${item.isCorrect ? '✓' : '✕'}
+                        </span>
+                        <div>
+                            <div class="font-semibold text-slate-800">${item.correctName}</div>
+                            ${!item.isCorrect ? `<div class="text-xs text-rose-700">Hai risposto: ${item.userChoice}</div>` : ''}
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-mono-tech text-slate-500 hidden sm:inline">${item.category}</span>
+                `;
+                summaryList.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
